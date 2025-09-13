@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>মোবাইল রিচার্জ - Fworker</title>
+
+    <!-- Google Fonts: Hind Siliguri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* CSS Variables for theming - NEW COLORS */
+        :root { 
+            --primary-color: #8E44AD; /* বেগুনি */
+            --primary-light: #C39BD3;
+            --primary-dark: #5B2C6F;
+            --secondary-color: #3498DB; /* নীল */
+            --secondary-light: #85C1E9;
+            --secondary-dark: #2874A6;
+            --background-body: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-dark: #34495E;
+            --text-light: #797D7F;
+            --border-color: #e0e0e0;
+            --shadow-soft: 0 2px 10px rgba(0,0,0,0.05);
+            --shadow-strong: 0 4px 15px rgba(0,0,0,0.1);
+            --success-color: #2ECC71;
+            --info-color: #3498DB;
+            --warning-color: #F39C12; /* হলুদ */
+            --danger-color: #E74C3C;
+            --pink-color: #E91E63; /* গোলাপি */
+        }
+
+        /* Basic Reset and Body styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html {
+            font-size: 16px;
+        }
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: var(--background-body);
+            color: var(--text-dark);
+            line-height: 1.6;
+            padding: 0;
+        }
+
+        /* Header Section */
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            box-shadow: var(--shadow-strong);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .back-button {
+            color: white;
+            font-size: 1.5rem;
+            margin-right: 15px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            transition: background-color 0.3s;
+        }
+        .back-button:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        .page-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px 15px;
+        }
+
+        /* Description Section */
+        .description-section {
+            background: linear-gradient(135deg, var(--card-bg) 0%, #fdfefe 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-soft);
+            text-align: center;
+            border-left: 5px solid var(--pink-color);
+        }
+        .description-section h2 {
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+        .description-section p {
+            color: var(--text-light);
+            font-size: 1rem;
+        }
+
+        /* Operator Selection */
+        .operator-section h3 {
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+        .operator-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        @media (max-width: 480px) {
+            .operator-buttons {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        .operator-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .operator-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-soft);
+        }
+        .operator-btn.active {
+            border-color: var(--pink-color);
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary-color) 100%);
+            color: white;
+            box-shadow: var(--shadow-strong);
+        }
+        .operator-btn img {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+            margin-bottom: 8px;
+        }
+        .operator-btn span {
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        /* Shared Section Styles */
+        .card-section {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        /* Recharge Form */
+        .recharge-form {
+            display: none;
+        }
+        .recharge-form.active {
+            display: block;
+        }
+        .recharge-form h3, .payment-section h3, .verification-modal-content h3 {
+            color: var(--primary-dark);
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Hind Siliguri', sans-serif;
+            font-size: 1rem;
+        }
+        .amount-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .amount-btn {
+            padding: 10px;
+            background: #fdfefe;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .amount-btn:hover, .amount-btn.active {
+            background: linear-gradient(135deg, var(--secondary-light) 0%, var(--secondary-color) 100%);
+            color: white;
+            border-color: var(--secondary-dark);
+        }
+        
+        /* Submit Button Style */
+        .submit-btn {
+            background: linear-gradient(135deg, var(--pink-color) 0%, #d81b60 100%);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: 'Hind Siliguri', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(233, 30, 99, 0.4);
+        }
+        .submit-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 15px rgba(233, 30, 99, 0.6);
+        }
+
+        /* Payment Instructions */
+        .payment-section {
+            display: none;
+        }
+        .payment-section.active {
+            display: block;
+        }
+        .payment-methods {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .payment-method {
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+        }
+        .payment-method h4 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .payment-number {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f9f9f9;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 10px;
+        }
+        .payment-number span {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--primary-dark);
+        }
+        .copy-btn {
+            background: linear-gradient(135deg, var(--secondary-light) 0%, var(--secondary-color) 100%);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .payment-notice {
+            background-color: #FFF9C4; /* হালকা হলুদ */
+            border-left: 4px solid var(--warning-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-size: 0.95rem;
+        }
+        .payment-notice h4 {
+            color: var(--warning-color);
+            margin-bottom: 8px;
+        }
+
+        /* Contact Buttons */
+        .contact-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .contact-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: transform 0.2s;
+            color: white;
+        }
+        .contact-btn:hover {
+            transform: scale(1.03);
+        }
+        .whatsapp-btn {
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+        }
+        .telegram-btn {
+            background: linear-gradient(135deg, #2AABEE 0%, #229ED9 100%);
+        }
+
+        /* Success Message */
+        .success-message {
+            text-align: center;
+            padding: 20px;
+            background-color: var(--success-color);
+            color: white;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+        .success-message.active {
+            display: block;
+        }
+
+        /* Verification Modal */
+        .verification-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .verification-modal.active {
+            display: flex;
+        }
+        .verification-modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        .verification-message {
+            margin-top: 15px;
+            font-weight: 500;
+            min-height: 24px;
+        }
+        .verification-message.success {
+            color: var(--success-color);
+        }
+        .verification-message.error {
+            color: var(--danger-color);
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Verification Modal -->
+    <div class="verification-modal" id="verificationModal">
+        <div class="verification-modal-content">
+            <h3>একাউন্ট ভেরিফাই করুন</h3>
+            <p style="color: var(--text-light); margin-bottom: 20px;">পরিষেবা ব্যবহার করার জন্য আপনার একাউন্ট যাচাই করুন।</p>
+            <div class="form-group">
+                <input type="text" id="verifyNumber" placeholder="আপনার একাউন্ট নম্বর" required>
+            </div>
+            <div class="form-group">
+                <input type="text" id="verifyTxnId" placeholder="যেকোনো একটি ট্রানজেকশন আইডি" required>
+            </div>
+            <button type="button" class="submit-btn" id="verifySubmitBtn">ভেরিফাই করুন</button>
+            <div class="verification-message" id="verificationMessage"></div>
+        </div>
+    </div>
+
+    <!-- Header with Back Button -->
+    <div class="page-header">
+        <a href="dashboard.html" class="back-button">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <h1 class="page-title">মোবাইল রিচার্জ</h1>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Description Section -->
+        <div class="description-section">
+            <h2>মোবাইল রিচার্জ</h2>
+            <p>দ্রুত এবং সহজে আপনার মোবাইল রিচার্জ করুন 1000 এ 30 টাকা কমিশন পাবেন</p>
+        </div>
+
+        <!-- Operator Selection -->
+        <div class="card-section operator-section">
+            <h3>অপারেটর নির্বাচন করুন</h3>
+            <div class="operator-buttons">
+                <div class="operator-btn" data-operator="Grameenphone">
+                    <img src="https://i.ibb.co/6JJcwBCY/1000098244.png" alt="Grameenphone">
+                    <span>গ্রামীণফোন</span>
+                </div>
+                <div class="operator-btn" data-operator="Airtel">
+                    <img src="https://i.ibb.co/nNQ6wqpr/1000098243.png" alt="Airtel">
+                    <span>এয়ারটেল</span>
+                </div>
+                <div class="operator-btn" data-operator="Robi">
+                    <img src="https://i.ibb.co/dsL7Dvdz/1000098245.jpg" alt="Robi">
+                    <span>রবি</span>
+                </div>
+                <div class="operator-btn" data-operator="Teletalk">
+                    <img src="https://i.ibb.co/zMv0TJ4/1000098246.jpg" alt="Teletalk">
+                    <span>টেলিটক</span>
+                </div>
+                <div class="operator-btn" data-operator="Banglalink">
+                    <img src="https://i.ibb.co/MygwnN3H/1000098242.png" alt="Banglalink">
+                    <span>বাংলালিংক</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recharge Form -->
+        <div class="card-section recharge-form" id="rechargeForm">
+            <h3>রিচার্জ তথ্য প্রদান করুন</h3>
+            <div class="form-group">
+                <label for="mobileNumber">মোবাইল নম্বর</label>
+                <input type="tel" id="mobileNumber" placeholder="01XXXXXXXXX" pattern="[0-9]{11}">
+            </div>
+            <div class="form-group">
+                <label for="amount">রিচার্জ Amount</label>
+                <input type="number" id="amount" placeholder="টাকার পরিমাণ লিখুন">
+                <div class="amount-buttons">
+                    <div class="amount-btn" data-amount="10">১০ টাকা</div>
+                    <div class="amount-btn" data-amount="20">২০ টাকা</div>
+                    <div class="amount-btn" data-amount="50">৫০ টাকা</div>
+                    <div class="amount-btn" data-amount="100">১০০ টাকা</div>
+                    <div class="amount-btn" data-amount="200">২০০ টাকা</div>
+                    <div class="amount-btn" data-amount="500">৫০০ টাকা</div>
+                </div>
+            </div>
+            <button type="button" class="submit-btn" id="rechargeSubmit">রিচার্জ করুন</button>
+        </div>
+
+        <!-- Payment Instructions -->
+        <div class="card-section payment-section" id="paymentSection">
+            <h3>পেমেন্ট করুন</h3>
+            <div class="payment-methods">
+                <div class="payment-method">
+                    <h4><i class="fas fa-money-bill-wave"></i> বিকাশ</h4>
+                    <div class="payment-number">
+                        <span id="bkashNumber">01614775866</span>
+                        <button class="copy-btn" data-number="01614775866">
+                            <i class="fas fa-copy"></i> কপি
+                        </button>
+                    </div>
+                    <p>উপরের নাম্বারে Send Money করুন</p>
+                </div>
+                <div class="payment-method">
+                    <h4><i class="fas fa-mobile-alt"></i> নগদ</h4>
+                    <div class="payment-number">
+                        <span id="nagadNumber">01619082455</span>
+                        <button class="copy-btn" data-number="01619082455">
+                            <i class="fas fa-copy"></i> কপি
+                        </button>
+                    </div>
+                    <p>উপরের নাম্বারে Send Money করুন</p>
+                </div>
+            </div>
+            
+            <div class="payment-notice">
+                <h4><i class="fas fa-exclamation-circle"></i> গুরুত্বপূর্ণ নোটিশ</h4>
+                <p>পেমেন্ট করার পর নিচের বাটন থেকে এডমিনের সাথে যোগাযোগ করুন এবং ট্রানজেকশন আইডি প্রদান করুন। নিজে নিজে রিচার্জ সম্পন্ন হবে না।</p>
+            </div>
+            
+            <div class="contact-buttons">
+                <a href="#" id="whatsappLink" class="contact-btn whatsapp-btn" target="_blank">
+                    <i class="fab fa-whatsapp"></i> হোয়াটসঅ্যাপ
+                </a>
+                <a href="https://t.me/Taniya_admin" class="contact-btn telegram-btn" target="_blank">
+                    <i class="fab fa-telegram-plane"></i> টেলিগ্রাম
+                </a>
+            </div>
+            
+            <button type="button" class="submit-btn" id="paymentSubmit">পেমেন্ট সাবমিট করুন</button>
+        </div>
+
+        <!-- Success Message -->
+        <div class="success-message" id="successMessage">
+            <i class="fas fa-check-circle" style="font-size: 3rem; margin-bottom: 15px;"></i>
+            <h3>আপনার রিকোয়েস্ট সাবমিট হয়েছে!</h3>
+            <p>এডমিন শীঘ্রই আপনার রিচার্জ সম্পন্ন করবেন।</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const verificationModal = document.getElementById('verificationModal');
+            const verifySubmitBtn = document.getElementById('verifySubmitBtn');
+            const verificationMessage = document.getElementById('verificationMessage');
+
+            // --- 1. Account Verification Logic ---
+            const checkVerification = () => {
+                const isVerified = localStorage.getItem('isUserVerified');
+                if (!isVerified) {
+                    verificationModal.classList.add('active');
+                }
+            };
+
+            verifySubmitBtn.addEventListener('click', () => {
+                const number = document.getElementById('verifyNumber').value;
+                const txnId = document.getElementById('verifyTxnId').value;
+                
+                if (!number || !txnId) {
+                    verificationMessage.textContent = 'দয়াকরে সব তথ্য পূরণ করুন।';
+                    verificationMessage.className = 'verification-message error';
+                    return;
+                }
+
+                let attempts = parseInt(localStorage.getItem('verifyAttempts') || '0');
+                attempts++;
+                localStorage.setItem('verifyAttempts', attempts);
+
+                verificationMessage.textContent = 'ভেরিফাই করা হচ্ছে...';
+                verificationMessage.className = 'verification-message';
+                verifySubmitBtn.disabled = true;
+
+                setTimeout(() => {
+                    // First attempt must fail
+                    if (attempts === 1) {
+                        verificationMessage.textContent = 'ভেরিফিকেশন ব্যর্থ হয়েছে। আবার চেষ্টা করুন।';
+                        verificationMessage.className = 'verification-message error';
+                    } else {
+                        // Success on 2nd, 3rd or 4th attempt randomly
+                        const successChance = Math.random(); // A number between 0 and 1
+                        if (attempts >= 4 || (attempts === 2 && successChance > 0.66) || (attempts === 3 && successChance > 0.33)) {
+                            verificationMessage.textContent = 'ভেরিফিকেশন সফল হয়েছে!';
+                            verificationMessage.className = 'verification-message success';
+                            
+                            // Save data to local storage
+                            localStorage.setItem('isUserVerified', 'true');
+                            const userData = { number: number, txnId: txnId };
+                            localStorage.setItem('verifiedUserData', JSON.stringify(userData));
+                            localStorage.removeItem('verifyAttempts');
+
+                            setTimeout(() => {
+                                verificationModal.classList.remove('active');
+                            }, 1500);
+                        } else {
+                            verificationMessage.textContent = 'ভেরিফিকেশন ব্যর্থ হয়েছে। আবার চেষ্টা করুন।';
+                            verificationMessage.className = 'verification-message error';
+                        }
+                    }
+                    verifySubmitBtn.disabled = false;
+                }, 1000); // Simulate network delay
+            });
+
+            checkVerification(); // Check on page load
+
+            // --- 2. Original Recharge Logic ---
+            const operatorButtons = document.querySelectorAll('.operator-btn');
+            const rechargeForm = document.getElementById('rechargeForm');
+            let selectedOperator = '';
+            
+            operatorButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    operatorButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    selectedOperator = this.getAttribute('data-operator'); // Store operator name
+                    rechargeForm.classList.add('active');
+                    rechargeForm.scrollIntoView({ behavior: 'smooth' });
+                });
+            });
+            
+            const amountButtons = document.querySelectorAll('.amount-btn');
+            const amountInput = document.getElementById('amount');
+            
+            amountButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    amountButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    amountInput.value = this.getAttribute('data-amount');
+                });
+            });
+            
+            const rechargeSubmit = document.getElementById('rechargeSubmit');
+            const paymentSection = document.getElementById('paymentSection');
+            
+            rechargeSubmit.addEventListener('click', function() {
+                const mobileNumber = document.getElementById('mobileNumber').value;
+                const amount = document.getElementById('amount').value;
+                
+                if (!selectedOperator) {
+                    alert('দয়াকরে অপারেটর নির্বাচন করুন।');
+                    return;
+                }
+                if (!mobileNumber || mobileNumber.length !== 11 || !mobileNumber.startsWith('01')) {
+                    alert('সঠিক মোবাইল নম্বর দিন (11 ডিজিট, 01 দিয়ে শুরু)');
+                    return;
+                }
+                if (!amount || amount < 10) {
+                    alert('সঠিক Amount দিন (ন্যূনতম ১০ টাকা)');
+                    return;
+                }
+                
+                // --- 3. Enhanced WhatsApp Message Preparation ---
+                const whatsappLink = document.getElementById('whatsappLink');
+                const adminNumber = '8801857247561'; // Admin's WhatsApp number
+
+                const message = `
+আসসালামু আলাইকুম, আমি একটি রিচার্জ করতে চাই।
+
+অপারেটর: ${selectedOperator}
+মোবাইল নম্বর: ${mobileNumber}
+টাকার পরিমাণ: ${amount} টাকা
+
+আমি এই রিচার্জটি করতে চাচ্ছি। এখন কিভাবে রিচার্জ করব?
+                `.trim();
+                
+                const encodedMessage = encodeURIComponent(message);
+                whatsappLink.href = `https://wa.me/${adminNumber}?text=${encodedMessage}`;
+                
+                paymentSection.classList.add('active');
+                paymentSection.scrollIntoView({ behavior: 'smooth' });
+            });
+            
+            const copyButtons = document.querySelectorAll('.copy-btn');
+            copyButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const number = this.getAttribute('data-number');
+                    navigator.clipboard.writeText(number).then(() => {
+                        const originalText = this.innerHTML;
+                        this.innerHTML = '<i class="fas fa-check"></i> কপিড';
+                        setTimeout(() => {
+                            this.innerHTML = originalText;
+                        }, 2000);
+                    });
+                });
+            });
+            
+            const paymentSubmit = document.getElementById('paymentSubmit');
+            const successMessage = document.getElementById('successMessage');
+            
+            paymentSubmit.addEventListener('click', function() {
+                successMessage.classList.add('active');
+                successMessage.scrollIntoView({ behavior: 'smooth' });
+                
+                setTimeout(() => {
+                    // Reset form
+                    successMessage.classList.remove('active');
+                    rechargeForm.classList.remove('active');
+                    paymentSection.classList.remove('active');
+                    document.getElementById('mobileNumber').value = '';
+                    document.getElementById('amount').value = '';
+                    operatorButtons.forEach(btn => btn.classList.remove('active'));
+                    amountButtons.forEach(btn => btn.classList.remove('active'));
+                    selectedOperator = '';
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }, 5000);
+            });
+        });
+    </script>
+</body>
+</html>
